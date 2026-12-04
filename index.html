@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="lv">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kompensējamo zāļu meklētājs</title>
+    <link rel="stylesheet" href="src/styles.css">
+  </head>
+  <body>
+    <main>
+      <h1>Kompensējamo zāļu meklētājs</h1>
+      <label for="query">Nosaukums vai viela</label>
+      <input id="query" type="search" disabled autocomplete="off">
+      <label for="unavailable">
+        <input id="unavailable" type="checkbox">
+        Rādīt arī nepieejamās
+      </label>
+      <div id="results"></div>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

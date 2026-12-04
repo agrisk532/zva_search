@@ -1,0 +1,26 @@
+---
+description: Visā projektā lasīt PHASES.md, strādāt secīgi un atzīmēt tikai pārbaudītus uzdevumus
+alwaysApply: true
+---
+
+# Projekta darbplūsma
+
+Pirms jebkuras izstrādes izlasi `PHASES.md`. Īsteno pirmo neatķeksēto uzdevumu. Nākamo sāc tikai tad, kad iepriekšējā fāzes pārbaudes kritēriji ir izpildīti.
+
+- Dari vienu `PHASES.md` uzdevumu vienā solī un dari tos fāžu secībā.
+- Sadali kodu moduļos pēc lomas (dati, meklēšana, attēlošana). Neliec visu vienā failā.
+- Pārbaudi izmaiņas pret šī uzdevuma pārbaudes kritērijiem, pirms uzskati to par pabeigtu.
+- Pēc realizācijas un sekmīgas pārbaudes nomaini šī uzdevuma `- [ ]` uz `- [x]`.
+- Ja pārbaude nav veikta vai nav sekmīga, atstāj `- [ ]` un zem uzdevuma pieraksti `Iemesls: …`.
+- Neievieto kodā, piezīmēs vai konfigurācijā paroles un API atslēgas. Šim projektam to nevajag.
+
+```markdown
+- [x] Ielādēt datus
+  - Rezultāts: …
+  - Pārbaudes kritēriji: … (pārbaude sekmīga)
+
+- [ ] Atvērt saiti
+  - Rezultāts: …
+  - Pārbaudes kritēriji: …
+  - Iemesls: saite pārlūkā nav atvērta.
+```
