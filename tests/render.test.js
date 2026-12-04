@@ -17,7 +17,7 @@ const base = {
   info_url: "https://dati.zva.gov.lv/zalu-registrs/info/EU/1/04/276/012",
 };
 
-test("tabula rāda CSV laukus un neved uz ZVA", () => {
+test("tabula rāda reģistra laukus un neved uz ZVA", () => {
   const html = renderResults([base]);
   for (const heading of ["Nosaukums", "Viela", "Forma", "Deva", "Cena", "Sīkāk"]) {
     assert.equal(html.includes(heading), true);
@@ -46,7 +46,7 @@ test("vienādu cenu rāda vienu reizi, atšķirīgu kā intervālu", () => {
 
 test("skaits, tukšais stāvoklis un piezīmes", () => {
   const empty = renderResults([]);
-  assert.match(empty, /Šajā kompensējamo zāļu sarakstā nav atbilstības/);
+  assert.match(empty, /Šajā zāļu reģistrā nav atbilstības/);
   assert.match(empty, /Pārbaudiet rakstību/);
   assert.match(empty, /Cena ir reģistra cena, nevis pacienta līdzmaksājums pēc kompensācijas/);
   assert.equal(empty.includes("<td"), false);

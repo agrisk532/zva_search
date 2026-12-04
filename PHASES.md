@@ -1,6 +1,6 @@
 # Zāļu meklētājs — darba fāzes
 
-Pacienta meklētājs failam `zr-search-export.csv`: viens lauks, tikai pieejamās kompensējamās zāles, īsa tabula un saite uz Zāļu valsts aģentūras kartīti. Dati netiek atjaunoti.
+Pacienta meklētājs: viens lauks, tikai pieejamās zāles, īsa tabula. Pieejamību nolasa no `https://dati.zva.gov.lv/zalu-registrs/export/zr-prd-status.json`, nosaukumu un cenu pievieno no `HumanProducts.json`.
 
 Četri moduļi. Fāzes iet to atkarību secībā: 1 → 2 → 3 → 4 → 5. Nākamā fāze sākas, kad iepriekšējās pārbaudes kritēriji ir izpildīti. Vienībtestus palaiž ar `node --test`. Pārlūka pārbaudi dara tikai 5. fāzē.
 
@@ -8,9 +8,9 @@ Pacienta meklētājs failam `zr-search-export.csv`: viens lauks, tikai pieejamā
 
 ### `data`
 
-- Atbildība: nolasīt semikola CSV un atdot rindas pacienta laukos. Vielu sarakstu sadalīt, cenu pārvērst skaitlī, tukšu saiti atdot kā tukšu vērtību.
+- Atbildība: savienot ZVA produktu statusu ar zāļu sarakstu un atdot rindas pacienta laukos. Vielu sarakstu sadalīt, cenu pārvērst skaitlī.
 - Faili: `src/data.js`
-- Atkarības: nav. Ieeja ir CSV teksts.
+- Atkarības: nav. Ieeja ir statusa un produktu masīvi.
 - Testi: `tests/data.test.js`
 
 ### `query`
@@ -29,7 +29,7 @@ Pacienta meklētājs failam `zr-search-export.csv`: viens lauks, tikai pieejamā
 
 ### `lapa`
 
-- Atbildība: viena latviešu lapa, kas ielādē CSV, savieno `data` → `query` → `render` un tur meklēšanas lauku un slēdzi.
+- Atbildība: viena latviešu lapa, kas ielādē sagatavoto sarakstu, savieno `data` → `query` → `render` un tur meklēšanas lauku un slēdzi.
 - Faili: `index.html`, `src/main.js`, `src/styles.css`, `README.md`
 - Atkarības: `data`, `query`, `render`
 - Testi: 5. fāzes pārbaude pārlūkā. Atsevišķa vienībtestu faila nav.
@@ -115,3 +115,13 @@ Atsevišķi neizdala filtru, diakritikas, cenu vai tulkojumu moduli. Tie paliek 
 - [x] Ja ZVA atbild ar 403, rādīt CSV laukus
   - Rezultāts: kolonna «Sīkāk» atver rindas laukus no CSV. Lapā nav saites uz `dati.zva.gov.lv`.
   - Pārbaudes kritēriji: `tests/render.test.js` neatrod `zva.gov.lv` un `<a>`. Pārlūkā «Abilify» → «Sīkāk» rāda īso nosaukumu, vielu, formu, devu, cenu un statusus; adrese paliek `http://127.0.0.1:8765/`. (pārbaude sekmīga)
+
+## Papildinājums — dati no ZVA statusa
+
+- [x] Nolasīt `zr-prd-status.json`
+  - Rezultāts: lapa vairs nelasa `zr-search-export.csv`. Pieejamību ņem no `https://dati.zva.gov.lv/zalu-registrs/export/zr-prd-status.json`. Nosaukumu, vielu, formu, devu un cenu pievieno no `HumanProducts.json`, jo statusa datnē to nav.
+  - Pārbaudes kritēriji: `node --test` beidzas bez kļūdas; testa produkts `00-0005-01` saņem vielas, cenu `18.29` un `stock_status` `0` no statusa; lapas avots ielādē `data/medicines.json`. Pārlūkā meklēšana pēc nosaukuma rāda rindu no šī saraksta. (pārbaude sekmīga)
+
+- [x] Lapas augšā rādīt lejupielādes iznākumu
+  - Rezultāts: virs virsraksta ir ziņa «Dati ir lejupielādēti sekmīgi.» vai «Datus neizdevās lejupielādēt.»
+  - Pārbaudes kritēriji: `tests/main.test.js` pārbauda abus iznākumus. Pārlūkā pēc ielādes augšā ir sekmīgā ziņa. (pārbaude sekmīga)

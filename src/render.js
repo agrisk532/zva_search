@@ -1,7 +1,6 @@
 const PRICE_NOTE =
   "Cena ir reģistra cena, nevis pacienta līdzmaksājums pēc kompensācijas.";
-const EMPTY_MESSAGE =
-  "Šajā kompensējamo zāļu sarakstā nav atbilstības. Pārbaudiet rakstību.";
+const EMPTY_MESSAGE = "Šajā zāļu reģistrā nav atbilstības. Pārbaudiet rakstību.";
 const TRADE_NOTE = "Tirdzniecības statuss nav parastais.";
 const UNAVAILABLE_NOTE = "Nav pieejams";
 
@@ -18,7 +17,9 @@ function formatAmount(value) {
 }
 
 export function formatPrice(record) {
-  if (record.price_min === record.price_max) {
+  if (record.price_min == null && record.price_max == null) return "—";
+  if (record.price_min == null) return `${formatAmount(record.price_max)} eiro`;
+  if (record.price_max == null || record.price_min === record.price_max) {
     return `${formatAmount(record.price_min)} eiro`;
   }
   return `${formatAmount(record.price_min)}–${formatAmount(record.price_max)} eiro`;

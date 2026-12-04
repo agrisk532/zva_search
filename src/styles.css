@@ -34,6 +34,28 @@ h1 {
   color: var(--orange-dark);
 }
 
+.download-status {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.download-status.pending {
+  background: var(--gray-bg);
+  color: var(--gray);
+}
+
+.download-status.ok {
+  background: var(--orange-soft);
+  color: var(--orange-dark);
+}
+
+.download-status.bad {
+  background: var(--gray-head);
+  color: #fff;
+}
+
 label {
   display: block;
   margin: 8px 0;

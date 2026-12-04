@@ -3,70 +3,84 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { PATIENT_FIELDS, isAvailable, parseCsv, toPatientRecord } from "../src/data.js";
+import {
+  PATIENT_FIELDS,
+  PRODUCTS_URL,
+  STATUS_URL,
+  isAvailable,
+  joinRegistry,
+  parseMedicines,
+  toPatientRecord,
+} from "../src/data.js";
 
-const csvText = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), "..", "zr-search-export.csv"),
-  "utf8",
-);
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-test("atdod tikai pacienta laukus", () => {
-  const record = toPatientRecord({
-    med_name: "Abilify",
-    med_name_short: "Abilify",
-    med_name_orig: "Abilify",
-    substance: "Aripiprazolum",
-    med_form: "Tablete",
-    med_dosage: "15 mg",
-    price_min: "86.25 ",
-    price_max: "86.25 ",
-    stock_status: "1",
-    med_status: "1",
-    mah_status: "1",
-    info_url: "https://dati.zva.gov.lv/zalu-registrs/info/EU/1/04/276/012",
-    atc_code: "N05AX12",
-    reg_number: "EU/1/04/276/012",
-    mah: "Otsuka Pharmaceutical Netherlands B.V., Nīderlande",
-    med_nvd_kzs: "KZS-L1",
-    ordination: "Pr.",
-  });
+const product = {
+  product_id: "00-0005-01",
+  medicine_name: "Milgamma 50 mg/250 mikrogrami apvalkotās tabletes",
+  short_name: "Milgamma",
+  original_name: "Milgamma 50 mg/250 micrograms coated tablets",
+  active_substance: "Benfotiaminum, Cyanocobalaminum",
+  pharmaceutical_form_lv: "Apvalkotā tablete",
+  strength_lv: "50 mg/250 mikrogrami",
+  product_strength: "50 mg/250 µg",
+  product_price_with_vat_eur: "18.29",
+  status: "1",
+  authorisation_no: "00-0005",
+  atc_code: "A11DB",
+  marketing_authorisation_holder: "Wörwag Pharma GmbH & Co.KG, Germany",
+};
+
+const status = {
+  product_id: "00-0005-01",
+  stock_status: "0",
+  mah_status: "1",
+  stock_wholesalers: "Recipe Plus",
+};
+
+test("statusa adrese ir ZVA eksports", () => {
+  assert.equal(STATUS_URL, "https://dati.zva.gov.lv/zalu-registrs/export/zr-prd-status.json");
+  assert.equal(PRODUCTS_URL, "https://dati.zva.gov.lv/zalu-registrs/export/HumanProducts.json");
+  const main = readFileSync(join(root, "src", "main.js"), "utf8");
+  assert.equal(main.includes("zr-search-export.csv"), false);
+  assert.equal(main.includes("data/medicines.json"), true);
+});
+
+test("atdod tikai pacienta laukus un pievieno statusu", () => {
+  const record = toPatientRecord(product, status);
 
   assert.deepEqual(Object.keys(record), [...PATIENT_FIELDS]);
-  for (const forbidden of ["atc_code", "reg_number", "mah", "med_nvd_kzs", "ordination"]) {
+  for (const forbidden of ["atc_code", "product_id", "marketing_authorisation_holder", "stock_wholesalers"]) {
     assert.equal(Object.hasOwn(record, forbidden), false);
   }
+  assert.deepEqual(record.substances, ["Benfotiaminum", "Cyanocobalaminum"]);
+  assert.equal(record.price_min, 18.29);
+  assert.equal(record.price_max, 18.29);
+  assert.equal(record.med_dosage, "50 mg/250 mikrogrami · 50 mg/250 µg");
+  assert.equal(record.stock_status, "0");
+  assert.equal(record.med_status, "1");
+  assert.equal(record.mah_status, "1");
+  assert.equal(record.info_url, "https://dati.zva.gov.lv/zalu-registrs/info/00-0005");
+  assert.equal(isAvailable(record), false);
 });
 
-test("sadala vielas, cenu un tukšu saiti", () => {
-  const [record] = parseCsv(
-    [
-      "substance;price_min;price_max;info_url",
-      '"Abacavirum;Lamivudinum";"42.81 ";42.81;',
-    ].join("\n"),
+test("savieno statusu pēc produkta un tukšu cenu atstāj tukšu", () => {
+  const available = {
+    ...product,
+    product_id: "00-0003-01",
+    medicine_name: "Indometacin Sopharma 100 mg/g ziede",
+    product_price_with_vat_eur: "",
+    status: "1",
+  };
+  const records = joinRegistry(
+    [product, available],
+    [status, { product_id: "00-0003-01", stock_status: "1", mah_status: "2" }],
   );
 
-  assert.deepEqual(record.substances, ["Abacavirum", "Lamivudinum"]);
-  assert.equal(record.price_min, 42.81);
-  assert.equal(record.price_max, 42.81);
-  assert.equal(record.info_url, "");
-});
-
-test("reālajā failā nav tukšu saišu un pieejamo ir 1515", () => {
-  const records = parseCsv(csvText);
-  const available = records.filter(isAvailable);
-  const sandozLine = csvText.split(/\r?\n/).find((line) => line.startsWith("21-0091;"));
-  const stridesLine = csvText.split(/\r?\n/).find((line) => line.startsWith("22-0205;"));
-  const sandoz = records.find((record) => record.med_name_short === "Abiraterone Sandoz");
-  const strides = records.find((record) => record.med_name_short === "Alfacalcidol Strides Pharma");
-
-  assert.equal(records.length, 1827);
-  assert.equal(records.filter((record) => record.info_url === "").length, 0);
-  assert.equal(available.length, 1515);
-  assert.match(sandozLine, /Abiraterone Sandoz/);
-  assert.equal(sandoz.stock_status, "0");
-  assert.equal(isAvailable(sandoz), false);
-  assert.match(stridesLine, /Alfacalcidol Strides Pharma/);
-  assert.equal(strides.mah_status, "2");
-  assert.equal(isAvailable(strides), true);
-  assert.equal(available.some((record) => record.mah_status !== "1"), true);
+  assert.equal(records[0].stock_status, "0");
+  assert.equal(records[1].stock_status, "1");
+  assert.equal(records[1].mah_status, "2");
+  assert.equal(records[1].price_min, null);
+  assert.equal(isAvailable(records[1]), true);
+  assert.deepEqual(parseMedicines(records)[1].substances, records[1].substances);
 });
